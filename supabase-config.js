@@ -1,6 +1,5 @@
 /**
- * CyclePulse Supabase Configuration (Auto-generated from .env / environment variables)
- * Do not commit this file with live keys; see supabase-config.example.js and .gitignore.
+ * CyclePulse Supabase Configuration (Auto-generated from process.env / .env)
  */
 (function (global) {
   'use strict';

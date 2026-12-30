@@ -1,0 +1,26 @@
+{
+  "name": "CyclePulse — Footwear IE & Factory Layout Toolkit",
+  "short_name": "CyclePulse",
+  "description": "Industrial Engineering & Factory Layout Toolkit for footwear manufacturing lines: line balancing, Takt Time, SMV time study, and downtime tracking.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0F172A",
+  "background_color": "#F8FAFC",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

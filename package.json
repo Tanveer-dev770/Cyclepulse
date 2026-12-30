@@ -1,0 +1,15 @@
+{
+  "name": "cyclepulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CyclePulse — Footwear Industrial Engineering & Factory Layout Toolkit",
+  "type": "module",
+  "scripts": {
+    "sync:env": "node scripts/generate-config.mjs",
+    "build": "node scripts/generate-config.mjs",
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0"
+  }
+}

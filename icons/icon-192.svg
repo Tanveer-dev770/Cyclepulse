@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="40" fill="#FFFFFF"/>
+  <rect x="8" y="8" width="176" height="176" rx="34" fill="none" stroke="#E2E8F0" stroke-width="4"/>
+  <!-- Circular Deep Slate Navy "C" shape -->
+  <path d="M 138 56 A 54 54 0 1 0 138 136" fill="none" stroke="#0F172A" stroke-width="22" stroke-linecap="round"/>
+  <!-- Electric Blue ECG pulse line horizontally through center -->
+  <path d="M 28 96 L 68 96 L 80 62 L 96 130 L 112 76 L 122 96 L 164 96" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

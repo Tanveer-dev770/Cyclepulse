@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="description" content="CyclePulse — Simple, responsive Industrial Engineering & Factory Layout toolkit for footwear manufacturing.">
+  <title>CyclePulse — Footwear IE &amp; Factory Layout Toolkit</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+
+  <!-- Google Fonts: Inter, JetBrains Mono, Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F172A',
+            electric: '#2563EB'
+          },
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- Lucide Icons, Supabase JS v2, jsPDF & AutoTable CDNs -->
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Supabase Config & Modular Application Scripts -->
+  <script defer src="./supabase-config.js"></script>
+  <script defer src="./js/constants.js"></script>
+  <script defer src="./js/ie-math.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/bulletin.js"></script>
+  <script defer src="./js/harmonic.js"></script>
+  <script defer src="./js/canvas.js"></script>
+  <script defer src="./js/downtime.js"></script>
+  <script defer src="./js/vsm.js"></script>
+  <script defer src="./js/history.js"></script>
+  <script defer src="./js/export.js"></script>
+  <script defer src="./js/pdf-export.js"></script>
+  <script defer src="./js/app.js"></script>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] antialiased flex">
+
+  <!-- Tablet/Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+  <!-- Left Sidebar (Fixed on Laptop/Desktop >= 1024px, Slide-out Drawer on Tablet/Mobile) -->
+  <aside
+    id="app-sidebar"
+    aria-label="Primary Sidebar Navigation"
+    class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0F172A] text-white flex flex-col transform -translate-x-full lg:translate-x-0 lg:static lg:w-60 shrink-0 transition-transform duration-200 border-r border-slate-800"
+  >
+    <!-- Brand -->
+    <div class="h-16 px-4 flex items-center gap-3 border-b border-slate-800 shrink-0">
+      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" class="h-7 w-7" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 29 11.5 A 11.5 11.5 0 1 0 29 28.5" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 4 20 L 13 20 L 16 12.5 L 20 27.5 L 23.5 15.5 L 26 20 L 36 20" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="leading-none">
+        <div class="text-lg tracking-tight">
+          <span class="font-bold text-white">Cycle</span><span class="font-medium text-[#2563EB]">Pulse</span>
+        </div>
+        <span class="text-[10px] font-medium uppercase tracking-wider text-slate-400">Footwear IE Suite</span>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav aria-label="Workspace tools" class="flex-1 overflow-y-auto p-3 space-y-1">
+      <button type="button" data-dataset-tab="home" aria-current="page" class="sidebar-nav-btn min-h-[44px] w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="home" class="h-4 w-4 text-blue-400 shrink-0"></i>
+        <span>Home</span>
+      </button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">IE Tools</div>
+
+      <button type="button" data-dataset-tab="bulletin" class="sidebar-nav-btn min-h-[44px] w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="clipboard-list" class="h-4 w-4 text-blue-400 shrink-0"></i>
+        <div class="text-left leading-tight">
+          <div>SMV Sheet</div>
+          <div class="text-[10px] text-slate-400">Time per pair</div>
+        </div>
+      </button>
+
+      <button type="button" data-dataset-tab="harmonic" class="sidebar-nav-btn min-h-[44px] w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="bar-chart-3" class="h-4 w-4 text-emerald-400 shrink-0"></i>
+        <div class="text-left leading-tight">
+          <div>Line Balance</div>
+          <div class="text-[10px] text-slate-400">Harmonic Avg &amp; BPT</div>
+        </div>
+      </button>
+
+      <button type="button" data-dataset-tab="layout" class="sidebar-nav-btn min-h-[44px] w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="layout-grid" class="h-4 w-4 text-blue-400 shrink-0"></i>
+        <div class="text-left leading-tight">
+          <div>Factory Layout</div>
+          <div class="text-[10px] text-slate-400">Floor map &amp; flow</div>
+        </div>
+      </button>
+
+      <button type="button" data-dataset-tab="downtime" class="sidebar-nav-btn min-h-[44px] w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="alert-triangle" class="h-4 w-4 text-amber-400 shrink-0"></i>
+        <div class="text-left leading-tight">
+          <div>Downtime Log</div>
+          <div class="text-[10px] text-slate-400">Lost time &amp; pairs</div>
+        </div>
+      </button>
+
+      <button type="button" data-dataset-tab="vsm" class="sidebar-nav-btn min-h-[44px] w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="pie-chart" class="h-4 w-4 text-teal-400 shrink-0"></i>
+        <div class="text-left leading-tight">
+          <div>Flow Efficiency</div>
+          <div class="text-[10px] text-slate-400">VSM lead time</div>
+        </div>
+      </button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Archive</div>
+
+      <button type="button" data-dataset-tab="history" class="sidebar-nav-btn min-h-[44px] w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="archive" class="h-4 w-4 text-indigo-400 shrink-0"></i>
+        <div class="text-left leading-tight">
+          <div>History</div>
+          <div class="text-[10px] text-slate-400">Saved &amp; examples</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- Sidebar User Footer -->
+    <div class="p-3 border-t border-slate-800 space-y-2 shrink-0">
+      <div class="flex items-center gap-2.5 rounded-xl bg-slate-800/70 px-3 py-2">
+        <i data-lucide="user-check" class="h-4 w-4 text-blue-400 shrink-0"></i>
+        <div class="min-w-0 flex-1">
+          <div id="sidebar-user-name" class="text-xs font-semibold text-white truncate">User</div>
+          <div id="sidebar-user-dept" class="text-[10px] text-slate-400 truncate"></div>
+        </div>
+      </div>
+      <button type="button" id="btn-sidebar-logout" class="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-600/15 hover:bg-red-600/30 px-3 py-2 text-xs font-semibold text-red-200 transition-colors">
+        <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Main Content Column -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+
+    <!-- Clean Top Bar -->
+    <header class="bg-white border-b border-[#E2E8F0] sticky top-0 z-30">
+      <div class="px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Hamburger Menu (Mobile & Tablet) -->
+          <button
+            type="button"
+            id="btn-sidebar-toggle"
+            aria-label="Open menu"
+            class="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+          >
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+
+          <div class="min-w-0">
+            <h1 id="topbar-view-title" class="text-base sm:text-lg font-bold text-[#0F172A] truncate">Home Overview</h1>
+            <p id="topbar-view-subtitle" class="text-xs text-slate-500 truncate hidden sm:block">Quick-start hub for your footwear IE tools</p>
+          </div>
+        </div>
+
+        <!-- Primary Top Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="cloud-sync-pill" class="hidden md:inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">Local Cache</span>
+
+          <button
+            type="button"
+            id="btn-new-record-modal"
+            class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors"
+          >
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span>+ New</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-save-cloud"
+            class="hidden min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 px-3 py-2 text-xs sm:text-sm font-semibold text-blue-800"
+            title="Save active record to Supabase Cloud"
+          >
+            <i data-lucide="cloud-upload" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Save</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-load-history-modal"
+            class="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700"
+          >
+            <i data-lucide="history" class="h-4 w-4 text-blue-600"></i>
+            <span class="hidden md:inline">History</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-save-to-history"
+            class="hidden min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-800"
+            title="Save a copy of this active work to History Archive"
+          >
+            <i data-lucide="archive" class="h-4 w-4"></i>
+            <span class="hidden md:inline">Archive</span>
+          </button>
+
+          <button
+            type="button"
+            popovertarget="export-menu-popover"
+            aria-label="Export and Settings"
+            class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700"
+          >
+            <i data-lucide="sliders-horizontal" class="h-4 w-4 text-slate-600"></i>
+            <span class="hidden sm:inline">Export</span>
+          </button>
+
+          <div
+            id="export-menu-popover"
+            popover="auto"
+            class="w-64 rounded-2xl border border-slate-200 bg-white p-2 text-slate-800 shadow-xl"
+            style="position: fixed; top: 4.25rem; right: 1rem; left: auto; bottom: auto; margin: 0;"
+          >
+            <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Export Reports</div>
+            <button id="btn-export-pdf" type="button" class="min-h-[44px] flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-blue-700 hover:bg-blue-50">
+              <i data-lucide="file-text" class="h-4 w-4 text-blue-600"></i>
+              <span>Download PDF Report</span>
+            </button>
+            <button id="btn-export-csv" type="button" class="min-h-[44px] flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100">
+              <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-600"></i>
+              Export Report (CSV)
+            </button>
+            <button id="btn-export-png" type="button" class="min-h-[44px] flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100">
+              <i data-lucide="image" class="h-4 w-4 text-blue-600"></i>
+              Export Layout Image (PNG)
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Advanced Backup</div>
+            <button id="btn-export-json" type="button" class="min-h-[44px] flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100">
+              <i data-lucide="file-code-2" class="h-4 w-4 text-slate-600"></i>
+              Export Data (JSON)
+            </button>
+            <button id="btn-import-json" type="button" class="min-h-[44px] flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100">
+              <i data-lucide="upload" class="h-4 w-4 text-slate-600"></i>
+              Import Data (JSON)
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button id="btn-reset-demo" type="button" class="min-h-[44px] flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">
+              <i data-lucide="trash-2" class="h-4 w-4"></i>
+              Clear Active Workspace
+            </button>
+          </div>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="sr-only-clip" aria-label="Import JSON file">
+
+          <!-- Desktop User Badge & Logout -->
+          <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div class="text-right leading-tight max-w-[120px]">
+              <div id="header-user-name" class="text-xs font-bold text-slate-900 truncate">User</div>
+              <div id="header-user-dept" class="text-[10px] text-slate-500 truncate"></div>
+            </div>
+            <button type="button" id="btn-user-logout" title="Sign Out" aria-label="Sign Out" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 hover:bg-red-50 hover:text-red-600 text-slate-600">
+              <i data-lucide="log-out" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Read-Only History Inspection Banner -->
+    <div id="readonly-history-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-900">
+          <i data-lucide="lock" class="h-4 w-4 text-amber-600 shrink-0"></i>
+          <span><strong>Read-Only History:</strong> <span id="readonly-history-title" class="font-semibold"></span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-download-pdf="" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white">
+            <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
+            <span>Download PDF</span>
+          </button>
+          <button type="button" id="btn-banner-csv" data-export-csv-active class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700">
+            <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5 text-emerald-600"></i>
+            Export CSV
+          </button>
+          <button type="button" id="btn-duplicate-from-banner" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            Duplicate to Edit
+          </button>
+          <button type="button" id="btn-exit-readonly-banner" class="min-h-[44px] rounded-xl border border-amber-300 bg-white hover:bg-amber-100 px-3.5 py-2 text-xs font-semibold text-amber-900">
+            Back to My Workspace
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context-Aware Responsive KPI Summary Bar (1-col Mobile, 2-col Tablet, 3/6-col Laptop) -->
+    <section id="top-kpi-section" aria-label="Live KPI Summary" class="bg-white border-b border-[#E2E8F0]">
+      <div class="px-4 py-3">
+        <div id="top-kpi-strip" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5 items-stretch"></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Area (bottom padding reserves space for mobile bottom nav) -->
+    <main class="flex-1 flex flex-col min-h-0 pb-20 md:pb-6">
+
+      <!-- HOME VIEW (Dashboard-First Landing) -->
+      <section id="view-home" aria-label="Home Overview" class="mx-auto w-full max-w-6xl p-4 sm:p-6 space-y-6">
+        <div class="rounded-2xl bg-[#0F172A] text-white p-6 sm:p-8 shadow-md space-y-5">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center rounded-full bg-blue-600/25 border border-blue-400/30 px-3 py-1 text-xs font-semibold text-blue-200">
+              Footwear IE Workspace
+            </span>
+            <h2 id="home-welcome-title" class="text-2xl sm:text-3xl font-bold tracking-tight">Welcome to CyclePulse</h2>
+            <p id="home-welcome-sub" class="text-sm text-slate-300 max-w-2xl">Choose a quick action below to start a new study or inspect factory examples.</p>
+          </div>
+
+          <!-- 4 Big Quick-Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 pt-1">
+            <button type="button" data-quick-new-module="bulletin" class="min-h-[64px] rounded-2xl bg-[#2563EB] hover:bg-blue-700 p-4 text-left flex items-center gap-3.5 transition-colors shadow-sm">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <i data-lucide="plus-circle" class="h-6 w-6 text-white"></i>
+              </div>
+              <div>
+                <div class="text-base font-bold text-white">+ New SMV Sheet</div>
+                <div class="text-xs text-blue-100">Time per shoe pair &amp; targets</div>
+              </div>
+            </button>
+
+            <button type="button" data-dataset-tab="layout" class="min-h-[64px] rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 p-4 text-left flex items-center gap-3.5 transition-colors">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-blue-300">
+                <i data-lucide="layout-grid" class="h-6 w-6"></i>
+              </div>
+              <div>
+                <div class="text-base font-bold text-white">Open Factory Layout</div>
+                <div class="text-xs text-slate-300">Line map &amp; bottlenecks</div>
+              </div>
+            </button>
+
+            <button type="button" data-dataset-tab="downtime" class="min-h-[64px] rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 p-4 text-left flex items-center gap-3.5 transition-colors">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+                <i data-lucide="alert-triangle" class="h-6 w-6"></i>
+              </div>
+              <div>
+                <div class="text-base font-bold text-white">Log Downtime</div>
+                <div class="text-xs text-slate-300">Machine stops &amp; lost pairs</div>
+              </div>
+            </button>
+
+            <button type="button" data-dataset-tab="history" class="min-h-[64px] rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 p-4 text-left flex items-center gap-3.5 transition-colors">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+                <i data-lucide="archive" class="h-6 w-6"></i>
+              </div>
+              <div>
+                <div class="text-base font-bold text-white">View History</div>
+                <div class="text-xs text-slate-300">ST-100, Sandal &amp; Line 04</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Workspace Overview Cards -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">Your Active Workspace</h3>
+            <span class="text-xs text-slate-500">Tap any tool to open</span>
+          </div>
+          <div id="home-workspace-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- MODULE 1: SMV Sheet (Operation Bulletin) -->
+      <section id="view-bulletin" aria-label="SMV Sheet" class="hidden mx-auto w-full max-w-[1440px] p-4 sm:p-6 space-y-5">
+        <!-- Simple Style Header + Collapsible Advanced Settings -->
+        <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">SMV &amp; Operation Bulletin</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-download-pdf="bulletin" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white">
+                <i data-lucide="file-text" class="h-4 w-4"></i>
+                <span>Download PDF</span>
+              </button>
+              <button type="button" data-export-csv-module="bulletin" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-600"></i>
+                Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label for="bul-style-input" class="block text-xs font-semibold text-slate-700 mb-1">Style Name</label>
+              <input id="bul-style-input" type="text" maxlength="80" placeholder="e.g. ST-100 Boots JS" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3.5 py-2 font-semibold text-slate-900">
+            </div>
+            <div>
+              <label for="bul-date-input" class="block text-xs font-semibold text-slate-700 mb-1">Study Date</label>
+              <input id="bul-date-input" type="date" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3.5 py-2 font-mono-tabular text-slate-900">
+            </div>
+          </div>
+
+          <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <summary class="cursor-pointer text-xs font-bold text-slate-700 select-none flex items-center justify-between">
+              <span>Settings / Advanced (Section, Worker Rating %, Allowance %, Pieces per Pair)</span>
+              <span class="text-blue-600 font-semibold">Toggle</span>
+            </summary>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-200">
+              <div>
+                <label for="bul-section-input" class="block text-xs font-semibold text-slate-700 mb-1">Section</label>
+                <input id="bul-section-input" type="text" maxlength="80" placeholder="Upper Stitching" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2 text-slate-900">
+              </div>
+              <div>
+                <label for="bul-rating-input" class="block text-xs font-semibold text-slate-700 mb-1">Performance Rating (%)</label>
+                <input id="bul-rating-input" type="number" min="1" step="5" value="80" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+              <div>
+                <label for="bul-allowance-input" class="block text-xs font-semibold text-slate-700 mb-1">Allowance (%)</label>
+                <input id="bul-allowance-input" type="number" min="0" step="1" value="12" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+              <div>
+                <label for="bul-pieces-input" class="block text-xs font-semibold text-slate-700 mb-1">Pieces per Pair</label>
+                <input id="bul-pieces-input" type="number" min="1" step="1" value="2" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+            </div>
+            <div id="bul-machine-chips" class="mt-3 flex flex-wrap items-center gap-2"></div>
+          </details>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="bul-meta-ops" class="font-mono-tabular">0 ops</span>
+              <span id="bul-meta-mp" class="font-mono-tabular">0 operators</span>
+              <span id="bul-meta-machines" class="font-mono-tabular">0 machines</span>
+              <span>1-pc CT: <strong id="bul-sum-ct" class="font-mono-tabular text-slate-900">0.0 s</strong></span>
+              <span>Pair SMV: <strong id="bul-sum-pair-smv" class="font-mono-tabular text-blue-700">0.0000 min</strong></span>
+              <span>100%: <strong id="bul-target-100" class="font-mono-tabular text-slate-900">0.00 prs/hr</strong></span>
+              <span>80%: <strong id="bul-target-80" class="font-mono-tabular text-emerald-700">0.00 prs/hr</strong></span>
+              <span>Slow (&gt;): <strong id="bul-pitch-threshold" class="font-mono-tabular text-red-700">—</strong></span>
+            </div>
+            <div class="text-[11px] font-medium text-slate-500">
+              Color Guide: <span class="text-emerald-700 font-semibold">Green = Good</span> · <span class="text-amber-700 font-semibold">Amber = Slow/Idle</span> · <span class="text-red-700 font-semibold">Red = Bottleneck</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Operation Card -->
+        <div id="bul-add-op-card" class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">Add Operation</h2>
+            <button
+              type="button"
+              id="btn-toggle-bul-sw"
+              aria-expanded="false"
+              aria-controls="bul-stopwatch-panel"
+              class="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 text-xs sm:text-sm font-semibold text-blue-700"
+            >
+              <i data-lucide="timer" class="h-4 w-4"></i>
+              Open Stopwatch
+            </button>
+          </div>
+
+          <form id="bul-add-op-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end" novalidate>
+            <div class="md:col-span-5">
+              <label for="bul-new-op-name" class="block text-xs font-semibold text-slate-700 mb-1">Operation Name</label>
+              <input id="bul-new-op-name" type="text" required placeholder="e.g. Quarter join with vamp" class="w-full rounded-xl border border-slate-300 px-3.5 py-2">
+            </div>
+            <div class="md:col-span-3">
+              <label for="bul-new-op-machine" class="block text-xs font-semibold text-slate-700 mb-1">Machine</label>
+              <input id="bul-new-op-machine" type="text" value="Post Bed Single Needle" class="w-full rounded-xl border border-slate-300 px-3.5 py-2">
+            </div>
+            <div class="md:col-span-1">
+              <label for="bul-new-op-mp" class="block text-xs font-semibold text-slate-700 mb-1">Workers</label>
+              <input id="bul-new-op-mp" type="number" min="0" step="1" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+            </div>
+            <div class="md:col-span-2">
+              <label for="bul-new-op-ct" class="block text-xs font-semibold text-slate-700 mb-1">Time (sec)</label>
+              <input id="bul-new-op-ct" type="number" min="0" step="0.5" placeholder="15.0" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+            </div>
+            <div class="md:col-span-1">
+              <button type="submit" class="min-h-[44px] w-full inline-flex items-center justify-center gap-1 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
+                <i data-lucide="plus" class="h-4 w-4"></i> Add
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Touch-Friendly Collapsible Stopwatch -->
+        <div id="bul-stopwatch-panel" class="hidden rounded-2xl border border-blue-200 bg-white p-4 sm:p-5 shadow-xs">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-5 space-y-3">
+              <div>
+                <label for="bul-sw-op-select" class="block text-xs font-semibold text-slate-700 mb-1">Step to Time</label>
+                <select id="bul-sw-op-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900"></select>
+              </div>
+              <div id="bul-sw-custom-wrap" class="hidden">
+                <label for="bul-sw-custom-input" class="block text-xs font-semibold text-slate-700 mb-1">New Operation Name</label>
+                <input id="bul-sw-custom-input" type="text" placeholder="Operation name" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+              </div>
+              <div class="rounded-2xl bg-[#0F172A] p-5 text-center text-white">
+                <div id="bul-sw-main" class="font-mono-tabular text-4xl font-bold">00:00.00</div>
+                <div class="mt-1.5 text-xs text-slate-400">Current Split: <span id="bul-sw-split" class="font-mono-tabular font-semibold text-blue-400">00:00.00</span></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" id="btn-bul-sw-toggle" class="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 py-2.5 text-sm font-semibold text-white">
+                  <i data-lucide="play" class="h-4 w-4"></i> Start
+                </button>
+                <button type="button" id="btn-bul-sw-lap" disabled class="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 py-2.5 text-sm font-semibold text-slate-800">
+                  <i data-lucide="flag" class="h-4 w-4 text-blue-600"></i> Lap
+                </button>
+                <button type="button" id="btn-bul-sw-reset" class="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 text-sm font-semibold text-slate-700">
+                  <i data-lucide="rotate-ccw" class="h-4 w-4"></i> Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-[11px] font-semibold uppercase text-slate-500">Avg Observed</div>
+                  <div id="bul-sw-avg" class="font-mono-tabular text-lg font-bold text-slate-900">0.00 s</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-[11px] font-semibold uppercase text-slate-500">Basic Time</div>
+                  <div id="bul-sw-bt" class="font-mono-tabular text-lg font-bold text-slate-900">0.00 s</div>
+                </div>
+                <div class="rounded-xl bg-blue-50 border border-blue-200 p-3">
+                  <div class="text-[11px] font-semibold uppercase text-blue-700">Pair SMV</div>
+                  <div id="bul-sw-smv" class="font-mono-tabular text-lg font-bold text-blue-700">0.0000 min</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="btn-bul-sw-send" disabled class="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:opacity-40 px-4 py-2 text-sm font-semibold text-white">
+                  <i data-lucide="send" class="h-4 w-4"></i>
+                  Send Avg to Operation
+                </button>
+                <button type="button" id="btn-bul-sw-clear" class="min-h-[44px] px-3 text-xs font-semibold text-red-600 hover:underline">Clear Laps</button>
+              </div>
+              <ul id="bul-sw-laps-list" class="max-h-36 overflow-y-auto space-y-1.5"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Operations Table -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <search class="flex-1 max-w-md">
+            <input id="bul-search-input" type="search" placeholder="Search operation name or machine..." aria-label="Search operations" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2">
+          </search>
+          <button type="button" id="bul-filter-btn" class="min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700">
+            Bottlenecks Only
+          </button>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="bul-table-caption" class="table-wrapper" style="max-block-size: 600px;">
+          <table class="cp-table">
+            <caption id="bul-table-caption" class="sr-only-clip">SMV Operation Bulletin Table</caption>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Operation Name</th>
+                <th>Machine</th>
+                <th class="text-right">Workers</th>
+                <th class="text-right">Avg CT (s)</th>
+                <th>Pair SMV</th>
+                <th>Status</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bul-ops-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE 2: Line Balance (Harmonic Avg) -->
+      <section id="view-harmonic" aria-label="Line Balance Harmonic Avg" class="hidden mx-auto w-full max-w-[1440px] p-4 sm:p-6 space-y-5">
+        <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Line Balancing (Harmonic Average)</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-download-pdf="harmonic" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white">
+                <i data-lucide="file-text" class="h-4 w-4"></i>
+                <span>Download PDF</span>
+              </button>
+              <button type="button" data-export-csv-module="harmonic" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-600"></i>
+                Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="har-model-input" class="block text-xs font-semibold text-slate-700 mb-1">Line Balancing Sheet Name</label>
+              <input id="har-model-input" type="text" maxlength="80" placeholder="e.g. Sandal NH 900 JR" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3.5 py-2 font-semibold text-slate-900">
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                <div class="text-slate-500">Harmonic Sum</div>
+                <div id="har-total-harmonic" class="font-mono-tabular font-bold text-slate-900">0.00 s</div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                <div class="text-slate-500">Workers</div>
+                <div id="har-total-ops" class="font-mono-tabular font-bold text-slate-900">0</div>
+              </div>
+              <div class="rounded-xl bg-blue-50 border border-blue-200 px-3 py-2">
+                <div class="text-blue-700">BPT / Range</div>
+                <div id="har-bpt-val" class="font-mono-tabular font-bold text-blue-800">0.00 s</div>
+                <div id="har-limits-range" class="text-[10px] font-mono-tabular text-blue-600 truncate">—</div>
+              </div>
+              <div class="rounded-xl bg-red-50 border border-red-200 px-3 py-2">
+                <div class="text-red-700">Balance Rate</div>
+                <div id="har-lbr-val" class="font-mono-tabular font-bold text-red-800">0.00%</div>
+                <div id="har-bottleneck-val" class="text-[10px] font-mono-tabular text-red-600 truncate">—</div>
+              </div>
+            </div>
+          </div>
+
+          <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <summary class="cursor-pointer text-xs font-bold text-slate-700 select-none flex items-center justify-between">
+              <span>Settings / Advanced (Control Limit &plusmn;% around BPT)</span>
+              <span class="text-blue-600 font-semibold">Toggle</span>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-slate-200 max-w-xs">
+              <label for="har-control-limit-input" class="block text-xs font-semibold text-slate-700 mb-1">Control Limit (&plusmn;%)</label>
+              <input id="har-control-limit-input" type="number" min="1" max="50" step="1" value="15" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2 font-mono-tabular font-semibold">
+            </div>
+          </details>
+        </div>
+
+        <div id="har-add-process-card" class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">Add Process &amp; Stopwatch Readings</h2>
+            <div class="flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-white text-xs">
+              <span class="text-slate-400">Timer:</span>
+              <span id="har-sw-display" class="font-mono-tabular font-bold text-blue-400 text-sm">00:00.00</span>
+              <button type="button" id="btn-har-sw-toggle" class="min-h-[36px] rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold">Start</button>
+              <button type="button" id="btn-har-sw-lap" disabled class="min-h-[36px] rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 px-3 py-1 text-xs font-semibold">Add Lap</button>
+              <button type="button" id="btn-har-sw-reset" class="min-h-[36px] rounded-lg bg-slate-700 hover:bg-slate-600 px-3 py-1 text-xs">Reset</button>
+            </div>
+          </div>
+
+          <form id="har-add-process-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end" novalidate>
+            <div class="md:col-span-1">
+              <label for="har-new-no" class="block text-xs font-semibold text-slate-700 mb-1">No.</label>
+              <input id="har-new-no" type="text" placeholder="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+            </div>
+            <div class="md:col-span-4">
+              <label for="har-new-name" class="block text-xs font-semibold text-slate-700 mb-1">Process Name</label>
+              <input id="har-new-name" type="text" required placeholder="e.g. Vamp zigzag stitch" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+            </div>
+            <div class="md:col-span-1">
+              <label for="har-new-operators" class="block text-xs font-semibold text-slate-700 mb-1">Workers</label>
+              <input id="har-new-operators" type="number" min="1" step="1" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+            </div>
+            <div class="md:col-span-4">
+              <label for="har-new-obs" class="block text-xs font-semibold text-slate-700 mb-1">Times (comma-separated sec)</label>
+              <input id="har-new-obs" type="text" required placeholder="12.26, 9.62, 13.84" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+            </div>
+            <div class="md:col-span-2">
+              <button type="submit" class="min-h-[44px] w-full inline-flex items-center justify-center gap-1 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
+                <i data-lucide="plus" class="h-4 w-4"></i> Add Process
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Worker Time vs. Basic Pitch Time (BPT)</h2>
+              <p class="text-xs text-slate-500">Color Guide: <span class="text-emerald-700 font-semibold">Green = Good (In Control)</span> · <span class="text-amber-700 font-semibold">Amber = Slow/Idle</span> · <span class="text-red-700 font-semibold">Red = Bottleneck</span></p>
+            </div>
+          </div>
+          <div id="har-bar-chart" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="har-table-caption" class="table-wrapper" style="max-block-size: 520px;">
+          <table class="cp-table">
+            <caption id="har-table-caption" class="sr-only-clip">Harmonic Average Line Balancing Table</caption>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Process</th>
+                <th>Observations (s)</th>
+                <th>Avg CT</th>
+                <th>Harmonic Avg</th>
+                <th>Workers</th>
+                <th>Graph Time</th>
+                <th>Status</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="har-processes-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE 3: Factory Layout (Canvas + Mobile List View) -->
+      <section id="view-layout" aria-label="Factory Layout" class="hidden flex-1 flex flex-col lg:flex-row min-h-[600px] lg:h-[calc(100vh-11.5rem)]">
+        <div class="flex-1 flex flex-col min-w-0 min-h-[500px] relative">
+          <!-- Layout Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white px-4 py-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-add-station" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:opacity-40 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                Add Station
+              </button>
+
+              <button type="button" id="btn-layout-view-mode" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700">
+                <i data-lucide="list" class="h-4 w-4"></i>
+                <span>List View</span>
+              </button>
+
+              <button type="button" id="btn-connect-mode" aria-pressed="false" class="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 px-3 py-2 text-xs font-semibold text-slate-700">
+                <i data-lucide="git-commit-horizontal" class="h-4 w-4"></i>
+                Connect Flow
+              </button>
+
+              <button type="button" id="btn-auto-arrange" class="hidden md:inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 px-3 py-2 text-xs font-medium text-slate-700">
+                <i data-lucide="sparkles" class="h-4 w-4 text-slate-500"></i>
+                Arrange Phases
+              </button>
+
+              <button type="button" id="btn-open-inspector" class="lg:hidden min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+                <i data-lucide="sliders-horizontal" class="h-4 w-4 text-blue-600"></i>
+                Inspector
+              </button>
+
+              <button type="button" data-download-pdf="layout" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 px-3 py-2 text-xs font-semibold text-white">
+                <i data-lucide="file-text" class="h-4 w-4"></i>
+                <span class="hidden sm:inline">Download PDF</span>
+                <span class="sm:hidden">PDF</span>
+              </button>
+
+              <button type="button" data-export-csv-module="layout" class="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-600"></i>
+                CSV
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="hidden xl:flex items-center gap-2 text-[11px] font-medium text-slate-600">
+                <span class="text-emerald-700 font-semibold">Green = Good</span> ·
+                <span class="text-amber-700 font-semibold">Amber = Slow/Idle</span> ·
+                <span class="text-red-700 font-semibold">Red = Bottleneck</span>
+              </div>
+              <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+                <button type="button" id="btn-zoom-out" aria-label="Zoom out" class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-white">
+                  <i data-lucide="minus" class="h-4 w-4"></i>
+                </button>
+                <span id="canvas-zoom-label" class="px-2 text-xs font-mono-tabular font-semibold text-slate-700">90%</span>
+                <button type="button" id="btn-zoom-in" aria-label="Zoom in" class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-white">
+                  <i data-lucide="plus" class="h-4 w-4"></i>
+                </button>
+                <button type="button" id="btn-fit-layout" class="hidden sm:inline-flex min-h-[40px] items-center rounded-lg border-l border-slate-200 px-2.5 text-xs font-medium text-slate-600 hover:bg-white">
+                  Fit
+                </button>
+                <button type="button" id="btn-reset-view" class="min-h-[40px] rounded-lg border-l border-slate-200 px-2.5 text-xs font-medium text-slate-600 hover:bg-white">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:hidden bg-slate-50 border-b border-slate-200 px-4 py-1.5 text-[11px] font-medium text-slate-600">
+            Color Guide: <span class="text-emerald-700 font-semibold">Green = Good</span> · <span class="text-amber-700 font-semibold">Amber = Slow/Idle</span> · <span class="text-red-700 font-semibold">Red = Bottleneck</span>
+          </div>
+
+          <div id="connect-mode-banner" class="hidden flex items-center justify-between gap-3 bg-blue-600 px-4 py-2 text-xs sm:text-sm font-medium text-white">
+            <div class="flex items-center gap-2">
+              <i data-lucide="arrow-right-circle" class="h-4 w-4 shrink-0"></i>
+              <span data-connect-status>Connect Mode: Tap a source station, then tap a target station.</span>
+            </div>
+            <button type="button" id="btn-exit-connect-mode" class="min-h-[36px] rounded-lg bg-white/15 hover:bg-white/25 px-3 py-1 text-xs font-semibold">Done</button>
+          </div>
+
+          <!-- Canvas View -->
+          <div id="canvas-viewport" class="factory-canvas-grid relative flex-1 overflow-auto min-h-[460px]">
+            <div id="canvas-world" class="relative origin-top-left">
+              <svg id="canvas-edges-svg" class="absolute inset-0 pointer-events-none z-10" aria-label="Station flow arrows"></svg>
+              <div id="canvas-nodes-layer" class="absolute inset-0 z-20"></div>
+            </div>
+          </div>
+
+          <!-- Mobile/Tablet Friendly List View -->
+          <div id="layout-list-view" class="hidden flex-1 overflow-y-auto bg-[#F8FAFC] p-4 space-y-4"></div>
+        </div>
+
+        <div id="inspector-mobile-backdrop" class="hidden fixed inset-0 bg-slate-900/40 z-40 lg:hidden"></div>
+        <aside id="inspector-panel" aria-label="Station Inspector" class="fixed inset-y-0 right-0 z-50 w-80 sm:w-96 bg-white border-l border-[#E2E8F0] shadow-xl lg:shadow-none transform translate-x-full lg:translate-x-0 lg:static lg:z-auto lg:w-[340px] xl:w-[370px] shrink-0 flex flex-col transition-transform duration-200">
+          <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 lg:hidden">
+            <span class="text-sm font-bold text-slate-900">Station Details</span>
+            <button type="button" id="btn-close-inspector" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Close inspector">
+              <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+          </div>
+          <div id="inspector-body" class="flex-1 overflow-y-auto p-4"></div>
+        </aside>
+      </section>
+
+      <!-- MODULE 4: Downtime Log -->
+      <section id="view-downtime" aria-label="Downtime Log" class="hidden mx-auto w-full max-w-[1440px] p-4 sm:p-6 space-y-5">
+        <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Downtime &amp; Pair Loss Tracker</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-download-pdf="downtime" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white">
+                <i data-lucide="file-text" class="h-4 w-4"></i>
+                <span>Download PDF</span>
+              </button>
+              <button type="button" data-export-csv-module="downtime" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-600"></i>
+                Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label for="dt-model-input" class="block text-xs font-semibold text-slate-700 mb-1">Style / Line Name</label>
+              <input id="dt-model-input" type="text" maxlength="80" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3.5 py-2 font-semibold">
+            </div>
+            <div>
+              <label for="dt-date-input" class="block text-xs font-semibold text-slate-700 mb-1">Shift Date</label>
+              <input id="dt-date-input" type="date" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3.5 py-2 font-mono-tabular">
+            </div>
+          </div>
+
+          <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <summary class="cursor-pointer text-xs font-bold text-slate-700 select-none flex items-center justify-between">
+              <span>Settings / Advanced (SMV Reference &amp; Target Efficiency %)</span>
+              <span class="text-blue-600 font-semibold">Toggle</span>
+            </summary>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+              <div>
+                <label for="dt-smv-source-select" class="block text-xs font-semibold text-slate-700 mb-1">Style SMV Source</label>
+                <select id="dt-smv-source-select" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2">
+                  <option value="bulletin">Active SMV Sheet</option>
+                  <option value="st100_ref">ST-100 Boots JS Ref (14.4555m)</option>
+                  <option value="custom">Custom Pair SMV</option>
+                </select>
+              </div>
+              <div id="dt-custom-smv-wrap" class="hidden">
+                <label for="dt-custom-smv-input" class="block text-xs font-semibold text-slate-700 mb-1">Custom Pair SMV (min)</label>
+                <input id="dt-custom-smv-input" type="number" min="0.01" step="0.01" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2 font-mono-tabular">
+              </div>
+              <div>
+                <label for="dt-target-eff-input" class="block text-xs font-semibold text-slate-700 mb-1">Target Efficiency (%)</label>
+                <input id="dt-target-eff-input" type="number" min="1" max="100" step="1" value="80" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Lost Man-Minutes</div>
+            <div id="dt-total-man-min" class="mt-1 font-mono-tabular text-2xl font-bold text-amber-600">0 min</div>
+            <div class="mt-0.5 text-xs text-slate-400">Minutes &times; Idle Workers</div>
+          </div>
+          <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pairs Lost (100% Speed)</div>
+            <div id="dt-total-loss-100" class="mt-1 font-mono-tabular text-2xl font-bold text-slate-900">0.00 pairs</div>
+            <div class="mt-0.5 text-xs text-slate-400">Using SMV: <span id="dt-meta-smv" class="font-mono-tabular font-semibold">14.4555 min</span></div>
+          </div>
+          <div class="rounded-2xl border border-[#EF4444]/40 bg-[#FEE2E2]/40 p-4 shadow-xs">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#991B1B]">Pairs Lost at <span id="dt-meta-eff">80%</span> Target</div>
+            <div id="dt-total-loss-80" class="mt-1 font-mono-tabular text-2xl font-bold text-[#EF4444]">0.00 pairs</div>
+            <div class="mt-0.5 text-xs text-[#991B1B]/80">Shift Date: <span id="dt-meta-date" class="font-mono-tabular">—</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div id="dt-form-column" class="lg:col-span-4">
+            <form id="dt-log-form" aria-labelledby="dt-form-heading" class="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs space-y-3.5" novalidate>
+              <h2 id="dt-form-heading" class="text-base font-bold text-slate-900">Log Machine Stop / Delay</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="dt-event-date-input" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                  <input id="dt-event-date-input" type="date" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-mono-tabular">
+                </div>
+                <div>
+                  <label for="dt-start-time-input" class="block text-xs font-semibold text-slate-700 mb-1">Start</label>
+                  <input id="dt-start-time-input" type="time" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-mono-tabular">
+                </div>
+                <div>
+                  <label for="dt-end-time-input" class="block text-xs font-semibold text-slate-700 mb-1">End</label>
+                  <input id="dt-end-time-input" type="time" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-mono-tabular">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="dt-duration-input" class="block text-xs font-semibold text-slate-700 mb-1">Minutes Lost</label>
+                  <input id="dt-duration-input" type="number" min="1" step="1" placeholder="30" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+                </div>
+                <div>
+                  <label for="dt-machines-input" class="block text-xs font-semibold text-slate-700 mb-1">Machines</label>
+                  <input id="dt-machines-input" type="number" min="0" step="1" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+                </div>
+                <div>
+                  <label for="dt-idle-ops-input" class="block text-xs font-semibold text-slate-700 mb-1">Idle Workers</label>
+                  <input id="dt-idle-ops-input" type="number" min="1" step="1" placeholder="4" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono-tabular">
+                </div>
+              </div>
+
+              <div>
+                <label for="dt-machine-detail-input" class="block text-xs font-semibold text-slate-700 mb-1">Machine Name</label>
+                <input id="dt-machine-detail-input" type="text" placeholder="e.g. Post Bed Double Needle" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+              </div>
+
+              <div>
+                <label for="dt-reason-input" class="block text-xs font-semibold text-slate-700 mb-1">Reason for Stop</label>
+                <input id="dt-reason-input" type="text" required placeholder="e.g. Needle bar breakdown" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+              </div>
+
+              <div>
+                <label for="dt-dept-select" class="block text-xs font-semibold text-slate-700 mb-1">Responsible Team</label>
+                <select id="dt-dept-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2"></select>
+              </div>
+
+              <p id="dt-form-error" role="alert" class="hidden text-xs font-medium text-red-600"></p>
+
+              <button type="submit" class="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">
+                <i data-lucide="plus-circle" class="h-4 w-4"></i>
+                Log Event &amp; Calculate Loss
+              </button>
+            </form>
+          </div>
+
+          <div id="dt-table-column" class="lg:col-span-8">
+            <div tabindex="0" role="region" aria-labelledby="dt-table-caption" class="table-wrapper" style="max-block-size: 580px;">
+              <table class="cp-table">
+                <caption id="dt-table-caption" class="sr-only-clip">Downtime and Pair Loss Log</caption>
+                <thead>
+                  <tr>
+                    <th>Date / Time</th>
+                    <th>Machines</th>
+                    <th>Workers</th>
+                    <th>Man-Min</th>
+                    <th>Loss (100%)</th>
+                    <th>Loss (Target)</th>
+                    <th>Reason</th>
+                    <th>Team</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dt-logs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 5: Flow Efficiency (VSM) -->
+      <section id="view-vsm" aria-label="Flow Efficiency VSM" class="hidden mx-auto w-full max-w-[1280px] p-4 sm:p-6 space-y-6">
+        <div class="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-slate-100 pb-4">
+            <div class="flex-1 max-w-md">
+              <label for="vsm-model-input" class="block text-xs font-semibold text-slate-700 mb-1">Style / Line Name</label>
+              <input id="vsm-model-input" type="text" maxlength="80" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-50 px-3.5 py-2 font-bold text-slate-900">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <button type="button" data-download-pdf="vsm" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white">
+                <i data-lucide="file-text" class="h-4 w-4"></i>
+                <span>Download PDF</span>
+              </button>
+              <button type="button" data-export-csv-module="vsm" class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-600"></i>
+                Export CSV
+              </button>
+              <div class="rounded-2xl border border-blue-200 bg-blue-50 px-5 py-3 text-right">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Flow Efficiency (Useful Work %)</div>
+                <div id="vsm-org-eff-badge" class="font-mono-tabular text-2xl font-extrabold text-blue-800">0.00% (~0%)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+              <span>Lead Time Breakdown</span>
+              <span>Total Lead Time: <strong id="vsm-total-lead" class="font-mono-tabular text-slate-900">0.0 sec</strong></span>
+            </div>
+            <div id="vsm-stacked-bar" class="h-10 w-full rounded-xl overflow-hidden flex border border-slate-200 bg-slate-100 shadow-inner"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-center">
+              <div id="vsm-donut-chart"></div>
+              <p class="mt-2 text-xs text-slate-500">Share of total lead time</p>
+            </div>
+            <div id="vsm-category-cards" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Enter Seconds per Category</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="vsm-input-va" class="block text-xs font-semibold text-emerald-800 mb-1">&bigcirc; Value Added (sec)</label>
+                <input id="vsm-input-va" type="number" min="0" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+              <div>
+                <label for="vsm-input-nva" class="block text-xs font-semibold text-red-800 mb-1">&otimes; Non-Value Added (sec)</label>
+                <input id="vsm-input-nva" type="number" min="0" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+              <div>
+                <label for="vsm-input-control" class="block text-xs font-semibold text-amber-800 mb-1">&#9633; Inspection / Check (sec)</label>
+                <input id="vsm-input-control" type="number" min="0" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+              <div>
+                <label for="vsm-input-transport" class="block text-xs font-semibold text-blue-800 mb-1">&rArr; Transport / Move (sec)</label>
+                <input id="vsm-input-transport" type="number" min="0" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 px-3 py-2 font-mono-tabular font-semibold">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY & ARCHIVE TAB -->
+      <section id="view-history" aria-label="History and Saved Projects" class="hidden mx-auto w-full max-w-[1440px] p-4 sm:p-6 space-y-5">
+        <div class="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">History &amp; Factory Examples</h2>
+            <p class="text-sm text-slate-500">
+              Click <strong>View</strong> to inspect any past record safely, or <strong>Duplicate to Edit</strong> to copy it into your workspace.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-history-filter="ALL" class="min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-slate-900 text-white">All</button>
+            <button type="button" data-history-filter="bulletin" class="min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700">SMV Sheet</button>
+            <button type="button" data-history-filter="harmonic" class="min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700">Line Balance</button>
+            <button type="button" data-history-filter="layout" class="min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700">Factory Layout</button>
+            <button type="button" data-history-filter="downtime" class="min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700">Downtime</button>
+            <button type="button" data-history-filter="vsm" class="min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700">VSM</button>
+          </div>
+        </div>
+
+        <div id="history-records-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (< 768px) -->
+  <nav aria-label="Mobile bottom navigation" class="md:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 h-16 shadow-lg">
+    <button type="button" data-dataset-tab="home" aria-current="page" class="mobile-nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] text-slate-500">
+      <i data-lucide="home" class="h-5 w-5"></i>
+      <span>Home</span>
+    </button>
+    <button type="button" data-dataset-tab="bulletin" class="mobile-nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] text-slate-500">
+      <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+      <span>SMV</span>
+    </button>
+    <button type="button" data-dataset-tab="layout" class="mobile-nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] text-slate-500">
+      <i data-lucide="layout-grid" class="h-5 w-5"></i>
+      <span>Layout</span>
+    </button>
+    <button type="button" data-dataset-tab="downtime" class="mobile-nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] text-slate-500">
+      <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+      <span>Downtime</span>
+    </button>
+    <button type="button" data-dataset-tab="history" class="mobile-nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] text-slate-500">
+      <i data-lucide="archive" class="h-5 w-5"></i>
+      <span>History</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: + New Record -->
+  <dialog id="dialog-new-record" closedby="any" aria-labelledby="new-record-modal-heading">
+    <div class="p-6 bg-white">
+      <h1 id="new-record-modal-heading" class="text-base font-bold text-slate-900">Create New Record</h1>
+      <p class="mt-1 text-xs text-slate-500">Starts a blank study for your account without changing saved History.</p>
+
+      <form id="form-new-record" class="mt-4 space-y-4">
+        <div>
+          <label for="new-record-module" class="block text-xs font-semibold text-slate-700 mb-1">Choose Tool</label>
+          <select id="new-record-module" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-medium">
+            <option value="bulletin">SMV Sheet (Operation Bulletin)</option>
+            <option value="harmonic">Line Balance (Harmonic Avg)</option>
+            <option value="layout">Factory Layout (Floor Map)</option>
+            <option value="downtime">Downtime Log (Lost Pairs)</option>
+            <option value="vsm">Flow Efficiency (VSM)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="new-record-title" class="block text-xs font-semibold text-slate-700 mb-1">Style or Line Name</label>
+          <input id="new-record-title" type="text" maxlength="80" placeholder="e.g. Runner X-200 or Line No. 05" autofocus class="w-full rounded-xl border border-slate-300 px-3.5 py-2">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-dialog="dialog-new-record" class="min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Create Blank Sheet</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2: Load from History -->
+  <dialog id="dialog-load-history" closedby="any" aria-labelledby="load-history-title" style="max-width: min(94vw, 42rem);">
+    <div class="p-6 bg-white space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 id="load-history-title" class="text-base font-bold text-slate-900">Load from History</h1>
+          <p class="text-xs text-slate-500">View any record read-only or duplicate a copy to edit.</p>
+        </div>
+        <button type="button" data-close-dialog="dialog-load-history" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100" aria-label="Close">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="load-history-modal-list" class="max-h-[60vh] overflow-y-auto space-y-2.5 pr-1"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: Save to History -->
+  <dialog id="dialog-save-history" closedby="any" aria-labelledby="save-history-title">
+    <div class="p-6 bg-white">
+      <h1 id="save-history-title" class="text-base font-bold text-slate-900">Save Session to History</h1>
+      <p class="mt-1 text-xs text-slate-500">Saves a read-only snapshot under your History Archive.</p>
+
+      <form id="form-save-history" class="mt-4 space-y-4">
+        <div>
+          <label for="archive-record-title" class="block text-xs font-semibold text-slate-700 mb-1">Title</label>
+          <input id="archive-record-title" type="text" required maxlength="90" autofocus class="w-full rounded-xl border border-slate-300 px-3.5 py-2">
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-close-dialog="dialog-save-history" class="min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Save Snapshot</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: Clear Workspace Confirmation -->
+  <dialog id="dialog-reset-confirm" closedby="any" aria-labelledby="reset-dialog-title">
+    <div class="p-6 bg-white">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+          <i data-lucide="trash-2" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 id="reset-dialog-title" class="text-base font-bold text-slate-900">Clear Active Workspace?</h1>
+          <p class="mt-1 text-sm text-slate-600">
+            This clears your active editable sheets back to blank. Your saved History and factory examples remain safe.
+          </p>
+        </div>
+      </div>
+      <form method="dialog" class="mt-6 flex items-center justify-end gap-2.5">
+        <button value="cancel" autofocus class="min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">Cancel</button>
+        <button value="confirm" class="min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white">Clear Workspace</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="cp-toast" role="status" aria-live="polite" class="hidden fixed bottom-20 md:bottom-5 right-4 z-50 rounded-xl px-4 py-2.5 text-sm font-medium shadow-lg transition-all"></div>
+
+</body>
+</html>

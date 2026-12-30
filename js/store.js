@@ -47,7 +47,7 @@
   const listeners = new Set();
 
   function getSupa() {
-    return global.CyclePulse?.Supabase || { client: null, isConfigured: false };
+    return Auth.getSupabase();
   }
 
   function cloneDeep(obj) {

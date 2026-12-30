@@ -1,12 +1,11 @@
 /* CyclePulse Service Worker for offline PWA shell caching */
-const CACHE_NAME = 'cyclepulse-v6.0.0';
+const CACHE_NAME = 'cyclepulse-v6.1.0';
 const APP_SHELL = [
   './',
   './index.html',
   './login.html',
   './admin.html',
   './manifest.json',
-  './supabase-config.js',
   './css/styles.css',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
@@ -46,19 +45,25 @@ self.addEventListener('fetch', (event) => {
 
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin === self.location.origin) {
+    // Always fetch runtime Supabase config fresh so Vercel redeployments apply immediately.
+    if (requestUrl.pathname.endsWith('/supabase-config.js')) {
+      event.respondWith(
+        fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request))
+      );
+      return;
+    }
+
+    // Network-first for same-origin shell & scripts so updates arrive without stale cache.
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        const fetchPromise = fetch(event.request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || fetchPromise;
-      })
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
     );
   } else {
     event.respondWith(

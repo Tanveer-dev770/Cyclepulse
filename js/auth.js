@@ -13,7 +13,35 @@
   const ADMIN_SESSION_KEY = 'cyclepulse_admin_session';
 
   function getSupa() {
-    return global.CyclePulse?.Supabase || { client: null, isConfigured: false };
+    const existing = global.CyclePulse?.Supabase;
+    const cfg = global.__SUPABASE_CONFIG__;
+    const url = String(existing?.url || cfg?.url || global.SUPABASE_URL || '').trim();
+    const anonKey = String(existing?.anonKey || cfg?.anonKey || global.SUPABASE_ANON_KEY || '').trim();
+    const isConfigured = Boolean(
+      url.startsWith('http') &&
+        !url.includes('YOUR_SUPABASE_URL') &&
+        anonKey.length > 20 &&
+        !anonKey.includes('YOUR_SUPABASE_ANON_KEY')
+    );
+
+    let client = existing?.client || global.supabaseClient || null;
+    if (isConfigured && !client && global.supabase && typeof global.supabase.createClient === 'function') {
+      client = global.supabase.createClient(url, anonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+      global.supabaseClient = client;
+    }
+
+    if (isConfigured) {
+      global.CyclePulse = global.CyclePulse || {};
+      global.CyclePulse.Supabase = { url, anonKey, client, isConfigured };
+    }
+
+    return { url, anonKey, client, isConfigured };
   }
 
   function hashSecret(plain) {
@@ -169,8 +197,11 @@
 
   async function registerUserAsync({ fullName, email, password, factoryDept }) {
     const supa = getSupa();
-    if (!supa.isConfigured || !supa.client) {
+    if (!supa.isConfigured) {
       return registerUser({ fullName, email, password, factoryDept });
+    }
+    if (!supa.client) {
+      return { ok: false, error: 'Supabase keys are configured, but the Supabase SDK failed to load. Refresh and try again.' };
     }
 
     const cleanName = String(fullName || '').trim();
@@ -235,8 +266,11 @@
 
   async function loginUserAsync({ email, password }) {
     const supa = getSupa();
-    if (!supa.isConfigured || !supa.client) {
+    if (!supa.isConfigured) {
       return loginUser({ email, password });
+    }
+    if (!supa.client) {
+      return { ok: false, error: 'Supabase keys are configured, but the Supabase SDK failed to load. Refresh and try again.' };
     }
 
     const cleanEmail = String(email || '').trim().toLowerCase();
@@ -276,11 +310,14 @@
 
   async function getActiveSessionAsync() {
     const supa = getSupa();
-    if (!supa.isConfigured || !supa.client) {
+    if (!supa.isConfigured) {
       const local = getActiveSession();
       if (!local) return null;
       const u = getUsers().find((x) => x.id === local.userId);
       return u && u.status !== 'Suspended' ? local : null;
+    }
+    if (!supa.client) {
+      return null;
     }
 
     const { data, error } = await supa.client.auth.getSession();
@@ -379,8 +416,11 @@
 
   async function loginAdminAsync({ email, password }) {
     const supa = getSupa();
-    if (!supa.isConfigured || !supa.client) {
+    if (!supa.isConfigured) {
       return loginAdmin({ email, password });
+    }
+    if (!supa.client) {
+      return { ok: false, error: 'Supabase keys are configured, but the Supabase SDK failed to load. Refresh and try again.' };
     }
 
     const cleanEmail = String(email || '').trim().toLowerCase();
@@ -409,8 +449,11 @@
 
   async function getAdminSessionAsync() {
     const supa = getSupa();
-    if (!supa.isConfigured || !supa.client) {
+    if (!supa.isConfigured) {
       return getAdminSession();
+    }
+    if (!supa.client) {
+      return null;
     }
 
     const { data } = await supa.client.auth.getSession();
@@ -487,6 +530,7 @@
     USER_DATA_PREFIX,
     ADMIN_CONFIG_KEY,
     ADMIN_SESSION_KEY,
+    getSupabase: getSupa,
     hashSecret,
     getUsers,
     getUserDataKey,

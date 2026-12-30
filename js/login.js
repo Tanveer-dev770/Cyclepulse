@@ -77,18 +77,20 @@
   }
 
   async function init() {
-    const supa = global.CyclePulse?.Supabase;
+    const supa = Auth.getSupabase();
     const modeNotice = document.getElementById('auth-supabase-status');
     if (modeNotice) {
-      if (supa?.isConfigured) {
+      if (supa.isConfigured && supa.client) {
         modeNotice.innerHTML = '<span class="inline-block h-2 w-2 rounded-full bg-emerald-500 mr-1.5"></span>Connected to Supabase Cloud Auth';
+      } else if (supa.isConfigured && !supa.client) {
+        modeNotice.innerHTML = '<span class="inline-block h-2 w-2 rounded-full bg-red-500 mr-1.5"></span>Supabase configured, but SDK failed to load. Check network access and refresh.';
       } else {
         modeNotice.innerHTML = '<span class="inline-block h-2 w-2 rounded-full bg-amber-500 mr-1.5"></span>Local Cache Mode (Add keys in <code class="font-mono-tabular">supabase-config.js</code> for cloud sync)';
       }
     }
 
     const demoBtn = document.getElementById('btn-demo-ie-user');
-    if (demoBtn && supa?.isConfigured) {
+    if (demoBtn && supa.isConfigured) {
       demoBtn.classList.add('hidden');
     }
 

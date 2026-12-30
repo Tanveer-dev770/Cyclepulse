@@ -29,6 +29,11 @@
   global.SUPABASE_URL = SUPABASE_URL;
   global.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
   global.supabaseClient = supabaseClient;
+  global.__SUPABASE_CONFIG__ = {
+    url: SUPABASE_URL,
+    anonKey: SUPABASE_ANON_KEY,
+    isConfigured
+  };
 
   global.CyclePulse = global.CyclePulse || {};
   global.CyclePulse.Supabase = {
